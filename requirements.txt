@@ -1,0 +1,18 @@
+# requirements.txt - Versión simplificada
+uv
+fastapi
+uvicorn
+openai-agents==0.0.11
+openai==1.75.0
+pydantic
+pydantic-ai
+mcp
+python-dotenv
+azure-ai-agents
+azure-identity
+semantic_kernel
+# PostgreSQL dependencies for poc_users.py
+asyncpg>=0.29.0
+psycopg2-binary>=2.9.7
+requests
+sympy

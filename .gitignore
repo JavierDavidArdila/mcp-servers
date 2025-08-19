@@ -1,0 +1,10 @@
+oc
+.env
+/bin/*
+/path/*
+/include/*
+/lib/*
+.claude
+/**/*.log
+/**/*.pyc
+/__pycache__/

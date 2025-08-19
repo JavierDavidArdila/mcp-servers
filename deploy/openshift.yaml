@@ -1,0 +1,58 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: mcp-openshift
+  namespace: operaciones-ocp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-openshift
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: mcp-openshift
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2025-08-09T09:04:31-05:00'
+        openshift.openshift.io/restartedAt: '2025-08-01T14:49:21.009Z'
+    spec:
+      volumes:
+        - name: config-volume
+          configMap:
+            name: mcp-openshift
+            defaultMode: 420
+      containers:
+        - resources: {}
+          terminationMessagePath: /dev/termination-log
+          name: mcp-openshift
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+          imagePullPolicy: Always
+          volumeMounts:
+            - name: config-volume
+              readOnly: true
+              mountPath: /app/config
+          terminationMessagePolicy: File
+          envFrom:
+            - secretRef:
+                name: secret-mcp-client
+          image: 'image-registry.openshift-image-registry.svc:5000/operaciones-ocp/mcp-generic-client'
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      dnsPolicy: ClusterFirst
+      securityContext: {}
+      schedulerName: default-scheduler
+      hostAliases:
+        - ip: 100.68.21.5
+          hostnames:
+            - oai-mgcme-poc01.openai.azure.com
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  revisionHistoryLimit: 2
+  progressDeadlineSeconds: 600
+  

@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{TITLE}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: #f6f6f6;
+            color: #2e2e2e;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header */
+        .header {
+            background-color: white;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2e2e2e;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: all 0.2s ease;
+        }
+
+        .tab-button.active {
+            background-color: #f0f9ff;
+            color: #0369a1;
+            font-weight: 600;
+        }
+
+        .tab-button:hover:not(.active) {
+            background-color: #f8f8f8;
+            color: #2e2e2e;
+        }
+
+        .status-indicators {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .status-connected { background-color: #10a37f; }
+        .status-disconnected { background-color: #ef4444; }
+        .status-warning { background-color: #f59e0b; }
+
+        .status-text {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Chat Tab */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 24px;
+            max-width: 100%;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            background-color: #10a37f;
+            color: white;
+        }
+
+        .assistant-avatar {
+            background-color: #8b5cf6;
+            color: white;
+        }
+
+        .system-avatar {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .message-author {
+            font-weight: 600;
+            font-size: 14px;
+            color: #2e2e2e;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #8b8b8b;
+        }
+
+        .message-content {
+            background-color: #f8f8f8;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #e5e5e5;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            font-family: ui-monospace, 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+        }
+
+        .message.user .message-content {
+            background-color: #f0f9ff;
+            border-color: #e0f2fe;
+        }
+
+        .message.assistant .message-content {
+            background-color: #f5f3ff;
+            border-color: #e9e5ff;
+        }
+
+        .message.system .message-content {
+            background-color: #f9fafb;
+            border-color: #e5e7eb;
+            font-style: italic;
+        }
+
+        .message.error .message-content {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+
+        /* Input Area */
+        .input-container {
+            border-top: 1px solid #e5e5e5;
+            padding: 16px 24px;
+            background-color: white;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quick-action {
+            background-color: #f8f8f8;
+            border: 1px solid #e5e5e5;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-action:hover {
+            background-color: #e5e5e5;
+            color: #2e2e2e;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .message-input {
+            width: 100%;
+            min-height: 44px;
+            max-height: 120px;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 22px;
+            font-size: 14px;
+            line-height: 1.4;
+            resize: none;
+            font-family: inherit;
+            background-color: white;
+            transition: border-color 0.2s ease;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: #10a37f;
+            box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-button {
+            background-color: #f8f8f8;
+            border: 1px solid #e5e5e5;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-button:hover {
+            background-color: #e5e5e5;
+            color: #2e2e2e;
+        }
+
+        .action-button.primary {
+            background-color: #10a37f;
+            color: white;
+            border-color: #10a37f;
+        }
+
+        .action-button.primary:hover {
+            background-color: #0d8f6b;
+        }
+
+        /* Logs Tab */
+        .logs-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 24px;
+        }
+
+        .logs-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .log-type-selector {
+            display: flex;
+            background-color: #f8f8f8;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .log-type-button {
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #666;
+            transition: all 0.2s ease;
+        }
+
+        .log-type-button.active {
+            background-color: #10a37f;
+            color: white;
+        }
+
+        .refresh-button {
+            background-color: #10a37f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .refresh-button:hover {
+            background-color: #0d8f6b;
+        }
+
+        .lines-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lines-selector select {
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 13px;
+        }
+
+        .logs-content {
+            flex: 1;
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-y: auto;
+            font-family: ui-monospace, 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #e5e5e5;
+        }
+
+        .log-line {
+            margin-bottom: 2px;
+            padding: 2px 0;
+        }
+
+        .log-line.info { color: #60a5fa; }
+        .log-line.warning { color: #fbbf24; }
+        .log-line.error { color: #f87171; }
+        .log-line.success { color: #34d399; }
+
+        /* Stats Tab */
+        .stats-container {
+            flex: 1;
+            padding: 20px 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: #f8f8f8;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2e2e2e;
+            margin-bottom: 4px;
+        }
+
+        .stat-subtitle {
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* Loading */
+        .loading-message {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-style: italic;
+            color: #666;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 2px;
+        }
+
+        .loading-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background-color: #10a37f;
+            animation: loading 1.4s infinite ease-in-out;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes loading {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Welcome message */
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .welcome-message h2 {
+            font-size: 24px;
+            margin-bottom: 16px;
+            color: #2e2e2e;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 12px 16px;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .header-controls {
+                order: -1;
+            }
+
+            .messages {
+                padding: 16px;
+            }
+
+            .input-container {
+                padding: 12px 16px;
+            }
+
+            .logs-container {
+                padding: 16px;
+            }
+
+            .stats-container {
+                padding: 16px;
+            }
+
+            .status-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="title">{{TITLE}}</div>
+
+            <div class="header-controls" style="display: {{CONTROLS}};">
+                <button class="tab-button active" onclick="switchTab('chat')">💬 Chat</button>
+                <button class="tab-button" onclick="switchTab('logs')">📄 Logs</button>
+                <button class="tab-button" onclick="switchTab('stats')">📊 Stats</button>
+            </div>
+
+            <div class="status-indicators">
+                <div>
+                    <span class="status-dot status-disconnected" id="serverStatus"></span>
+                    <span class="status-text" id="serverStatusText">Servidor</span>
+                </div>
+                <div>
+                    <span class="status-dot status-disconnected" id="mcpStatus"></span>
+                    <span class="status-text" id="mcpStatusText">MCP</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Chat Tab -->
+            <div class="tab-content active" id="chatTab">
+                <div class="chat-container">
+                    <div class="messages" id="messages">
+                        <div class="welcome-message">
+                            <h2>🚀 {{TITLE}}</h2>
+                            <p>
+                                {{DESCRIPTION}}                            
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="input-container">
+
+                        <div class="input-group">
+                            <div class="input-wrapper">
+                                <textarea 
+                                    id="messageInput" 
+                                    class="message-input" 
+                                    placeholder="{{PLACEHOLDER}}"
+                                    rows="1"
+                                ></textarea>
+                            </div>
+                            <div class="quick-actions" id="quick-actions">
+                            </div>
+                            <div class="action-buttons">
+                                <button class="action-button primary" onclick="executeCommand()" title="Ejecutar comando">
+                                    <svg fill="currentColor" viewBox="0 0 20 20" style="width: 16px; height: 16px;">
+                                        <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.429a1 1 0 001.17-1.409l-7-14z"/>
+                                    </svg>
+                                    Ejecutar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logs Tab -->
+            <div class="tab-content" id="logsTab">
+                <div class="logs-container">
+                    <div class="logs-controls">
+                        <div class="log-type-selector">
+                            <button class="log-type-button active" data-type="server">Server</button>
+                            <button class="log-type-button" data-type="requests">Requests</button>
+                            <button class="log-type-button" data-type="agent">Agent</button>
+                        </div>
+                        
+                        <button class="refresh-button" onclick="refreshLogs()">🔄 Actualizar</button>
+                        
+                        <div class="lines-selector">
+                            <label>Líneas:</label>
+                            <select id="linesSelect">
+                                <option value="50" selected>50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="500">500</option>
+                            </select>
+                        </div>
+                        
+                        <div style="margin-left: auto; font-size: 12px; color: #666;" id="logsInfo">
+                            Selecciona un tipo de log
+                        </div>
+                    </div>
+                    
+                    <div class="logs-content" id="logsContent">
+                        <div style="color: #888; text-align: center; padding: 40px;">
+                            Cargando logs...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Tab -->
+            <div class="tab-content" id="statsTab">
+                <div class="stats-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2>📊 Estadísticas del Sistema</h2>
+                        <button class="refresh-button" onclick="refreshStats()">🔄 Actualizar</button>
+                    </div>
+                    
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card">
+                            <div class="stat-title">Total Comandos</div>
+                            <div class="stat-value" id="totalCommands">-</div>
+                            <div class="stat-subtitle">Desde el inicio</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-title">Comandos Exitosos</div>
+                            <div class="stat-value" id="successfulCommands">-</div>
+                            <div class="stat-subtitle">Ejecutados correctamente</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-title">Comandos Fallidos</div>
+                            <div class="stat-value" id="failedCommands">-</div>
+                            <div class="stat-subtitle">Con errores</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-title">Tasa de Éxito</div>
+                            <div class="stat-value" id="successRate">-%</div>
+                            <div class="stat-subtitle">Porcentaje de éxito</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-title">Tiempo Activo</div>
+                            <div class="stat-value" id="uptime">-</div>
+                            <div class="stat-subtitle">Desde el inicio</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-title">Modelo IA</div>
+                            <div class="stat-value" style="font-size: 16px;" id="model">-</div>
+                            <div class="stat-subtitle">Claude model</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let isLoading = false;
+        let currentLogType = 'server';
+
+        // Generar session ID único usando cookies (compartido entre pestañas)
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return null;
+        }
+
+        function setCookie(name, value, days = 1) {
+            const expires = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toUTCString();
+            document.cookie = `${name}=${value}; expires=${expires}; path=/; SameSite=Strict`;
+        }
+
+        let sessionId = getCookie('mcp-session-id');
+        if (!sessionId) {
+            sessionId = 'session_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+            setCookie('mcp-session-id', sessionId, 1); // 1 día de duración
+        }
+        console.log('Session ID (cookie):', sessionId);
+
+        // Inicializar
+        window.addEventListener('load', function() {
+            checkStatus();
+            setupInput();
+            setupLogControls();
+        });
+
+        function switchTab(tabName) {
+            // Actualizar botones
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Actualizar contenido
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            // Cargar contenido específico
+            if (tabName === 'logs') {
+                refreshLogs();
+            } else if (tabName === 'stats') {
+                refreshStats();
+            }
+        }
+
+        function setupLogControls() {
+            // Configurar botones de tipo de log
+            document.querySelectorAll('.log-type-button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.log-type-button').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentLogType = this.dataset.type;
+                    refreshLogs();
+                });
+            });
+
+            // Auto-refresh logs cada 30 segundos si la pestaña está activa
+            setInterval(() => {
+                if (document.getElementById('logsTab').classList.contains('active')) {
+                    refreshLogs();
+                }
+            }, 30000);
+        }
+
+        async function refreshLogs() {
+            const lines = document.getElementById('linesSelect').value;
+            const logsContent = document.getElementById('logsContent');
+            const logsInfo = document.getElementById('logsInfo');
+
+            try {
+                logsContent.innerHTML = '<div style="color: #888; text-align: center; padding: 20px;">Cargando logs...</div>';
+
+                const response = await fetch(`${API_BASE}/api/logs?log_type=${currentLogType}&lines=${lines}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.lines.length === 0) {
+                        logsContent.innerHTML = '<div style="color: #888; text-align: center; padding: 20px;">No hay logs disponibles</div>';
+                    } else {
+                        const logsHtml = data.lines.map(line => {
+                            let className = '';
+                            if (line.includes('ERROR')) className = 'error';
+                            else if (line.includes('WARNING')) className = 'warning';
+                            else if (line.includes('INFO')) className = 'info';
+                            else if (line.includes('SUCCESS')) className = 'success';
+
+                            return `<div class="log-line ${className}">${escapeHtml(line)}</div>`;
+                        }).join('');
+
+                        logsContent.innerHTML = logsHtml;
+                    }
+
+                    logsInfo.textContent = `${data.showing_lines} de ${data.total_lines} líneas | ${new Date().toLocaleTimeString()}`;
+                    
+                    // Scroll al final
+                    logsContent.scrollTop = logsContent.scrollHeight;
+                } else {
+                    logsContent.innerHTML = `<div style="color: #f87171; text-align: center; padding: 20px;">Error: ${data.detail}</div>`;
+                }
+            } catch (error) {
+                logsContent.innerHTML = `<div style="color: #f87171; text-align: center; padding: 20px;">Error cargando logs: ${error.message}</div>`;
+            }
+        }
+
+        async function refreshStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/stats`);
+                
+                if (response.ok) {
+                    const stats = await response.json();
+                    
+                    document.getElementById('totalCommands').textContent = stats.total_commands;
+                    document.getElementById('successfulCommands').textContent = stats.successful_commands;
+                    document.getElementById('failedCommands').textContent = stats.failed_commands;
+                    document.getElementById('successRate').textContent = stats.success_rate + '%';
+                    document.getElementById('model').textContent = stats.model.split('-').slice(-2).join('-'); // Simplificar nombre
+                    
+                    // Formatear uptime
+                    const hours = Math.floor(stats.uptime_seconds / 3600);
+                    const minutes = Math.floor((stats.uptime_seconds % 3600) / 60);
+                    document.getElementById('uptime').textContent = `${hours}h ${minutes}m`;
+                } else {
+                    // Mostrar error en stats
+                    document.querySelectorAll('.stat-value').forEach(el => el.textContent = 'Error');
+                }
+            } catch (error) {
+                document.querySelectorAll('.stat-value').forEach(el => el.textContent = 'Error');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function setupInput() {
+            const input = document.getElementById('messageInput');
+            
+            input.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    executeCommand();
+                }
+            });
+        }
+
+        function quickCommand(command) {
+            document.getElementById('messageInput').value = command;
+            executeCommand();
+        }
+
+        function addMessage(type, author, content, quick_actions ,time = new Date()) {
+            const messagesContainer = document.getElementById('messages');
+            
+            const welcome = messagesContainer.querySelector('.welcome-message');
+            if (welcome) {
+                welcome.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+
+            const avatarChar = author === 'Tú' ? 'T' : 
+                             author === 'MCP' ? 'M' : 
+                             author === 'Sistema' ? 'S' : 'A';
+            
+            const avatarClass = author === 'Tú' ? 'user-avatar' : 
+                               author === 'Sistema' ? 'system-avatar' : 'assistant-avatar';
+
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <div class="avatar ${avatarClass}">${avatarChar}</div>
+                    <span class="message-author">${author}</span>
+                    <span class="message-time">${time.toLocaleTimeString()}</span>
+                </div>
+                <div class="message-content">${content}</div>
+            `;
+            if (quick_actions) {
+                const quickActionsDiv = document.getElementById('quick-actions');
+                quickActionsDiv.innerHTML = '';
+                quick_actions.forEach(action => {
+                    const actionSpan = document.createElement('span');
+                    actionSpan.className = 'quick-action';
+                    actionSpan.textContent = action;
+                    actionSpan.onclick = () => quickCommand(action);
+                    quickActionsDiv.appendChild(actionSpan);
+                });
+                messageDiv.appendChild(quickActionsDiv);
+            }
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function addLoadingMessage() {
+            const messagesContainer = document.getElementById('messages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message assistant';
+            messageDiv.id = 'loading-message';
+
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <div class="avatar assistant-avatar">M</div>
+                    <span class="message-author">MCP</span>
+                    <span class="message-time">${new Date().toLocaleTimeString()}</span>
+                </div>
+                <div class="message-content loading-message">
+                    <span>Ejecutando comando</span>
+                    <div class="loading-dots">
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
+                    </div>
+                </div>
+            `;
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function removeLoadingMessage() {
+            const loadingMessage = document.getElementById('loading-message');
+            if (loadingMessage) {
+                loadingMessage.remove();
+            }
+        }
+
+        function updateStatus(serverConnected, mcpStatus) {
+            const serverIndicator = document.getElementById('serverStatus');
+            const mcpIndicator = document.getElementById('mcpStatus');
+            const serverText = document.getElementById('serverStatusText');
+            const mcpText = document.getElementById('mcpStatusText');
+
+            if (serverConnected) {
+                serverIndicator.className = 'status-dot status-connected';
+                serverText.textContent = 'Servidor';
+            } else {
+                serverIndicator.className = 'status-dot status-disconnected';
+                serverText.textContent = 'Servidor';
+            }
+
+            switch (mcpStatus) {
+                case 'connected':
+                    mcpIndicator.className = 'status-dot status-connected';
+                    mcpText.textContent = 'MCP';
+                    break;
+                case 'windows_store_python_error':
+                    mcpIndicator.className = 'status-dot status-warning';
+                    mcpText.textContent = 'MCP';
+                    break;
+                case 'timeout':
+                    mcpIndicator.className = 'status-dot status-warning';
+                    mcpText.textContent = 'MCP';
+                    break;
+                default:
+                    mcpIndicator.className = 'status-dot status-disconnected';
+                    mcpText.textContent = 'MCP';
+                    break;
+            }
+        }
+
+        async function checkStatus() {
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/status`);
+                if (response.ok) {
+                    const data = await response.json();
+                    updateStatus(true, data.mcp);
+                    if (document.querySelectorAll('.message').length === 0) {
+                        if ( !document.getElementsByClassName("header-controls")[0].checkVisibility() ) {
+                            addMessage('system', 'Sistema', '{{WELCOME_MESSAGE}}');
+                            return;
+                        }
+                        let statusMessage = `Sistema inicializado correctamente.\n\n`;
+                        statusMessage += `🖥️ Servidor: Conectado\n`;
+                        statusMessage += `🧠 Modelo: ${data.model}\n`;
+                        statusMessage += `🔗 MCP: ${data.mcp}\n\n`;
+                        statusMessage += `📄 Logs disponibles: server.log, api_requests.log, mcp_agent_interactions.log\n`;
+                        statusMessage += `📊 Ve a la pestaña "Stats" para estadísticas en tiempo real.\n\n`;
+                        
+                        if (data.mcp === 'windows_store_python_error') {
+                            statusMessage += `⚠️ MCP no disponible (Python de Microsoft Store).\n`;
+                            statusMessage += `✅ Solución: Instala Python desde python.org y reinicia el servidor.`;
+                        } else if (data.mcp === 'connected') {
+                            statusMessage += `🎉 Todo funcionando correctamente. ¡Listo para ejecutar comandos!`;
+                        } else {
+                            statusMessage += `⚠️ MCP no disponible. Verifica la configuración del servidor MCP.`;
+                        }
+                        addMessage('system', 'Sistema', statusMessage);
+                    }
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                updateStatus(false, 'error');
+                addMessage('error', 'Sistema', `Error conectando al servidor: ${error.message}`);
+            }
+        }
+
+        async function executeCommand() {
+            const input = document.getElementById('messageInput');
+            const command = input.value.trim();
+            
+            if (!command || isLoading) return;
+
+            isLoading = true;
+            
+            addMessage('user', 'Tú', command);
+            
+            input.value = '';
+            input.style.height = 'auto';
+            
+            addLoadingMessage();
+
+            try {
+                const response = await fetch(`${API_BASE}/api/execute`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        command: command, 
+                        session_id: sessionId 
+                    })
+                });
+
+                const data = await response.json();
+                
+                removeLoadingMessage();
+                
+                const messageType = data.success ? 'assistant' : 'error';
+                let quick_responses = null;
+                let output = null;
+                // Validar si el output es un texto simple o transformable a JSON.
+                try {
+                    output = JSON.parse(data.output);
+                    
+                    if (output.type == "full") {
+                        quick_responses = output.quick_responses;
+                        
+                        output = output.message;
+                    } else {
+                        
+                        output = data.output;    
+                    }
+                } catch (error) {
+                    // Si no se puede parsear, se asume que es texto simple
+                    output = data.output;
+                }
+                
+                let fullOutput = output;
+                if ( document.getElementsByClassName("header-controls")[0].checkVisibility() ) {
+                    // Agregar información de ejecución al mensaje
+                    if (data.execution_time) {
+                        fullOutput += `\n\n⏱️ Tiempo de ejecución: ${data.execution_time.toFixed(2)}s`;
+                    }
+                    if (data.interaction_id) {
+                        fullOutput += `\n🆔 ID: ${data.interaction_id}`;
+                    }
+                }
+                
+                addMessage(messageType, 'MCP', fullOutput, quick_responses);
+                
+                // Auto-refresh stats si está visible
+                if (document.getElementById('statsTab').classList.contains('active')) {
+                    setTimeout(refreshStats, 1000);
+                }
+                
+            } catch (error) {
+                removeLoadingMessage();
+                addMessage('error', 'Sistema', `Error ejecutando comando: ${error.message}`);
+            } finally {
+                isLoading = false;
+            }
+        }
+    </script>
+</body>
+</html>
